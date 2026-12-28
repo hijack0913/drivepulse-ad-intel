@@ -11,6 +11,7 @@ import {
   Sparkles,
 } from "lucide-react";
 import type { Article, DashboardStats, NavTab } from "../types";
+import { DEFAULT_TRACKS } from "./Sidebar";
 
 interface FeedViewProps {
   activeTab: NavTab;
@@ -70,56 +71,92 @@ export const FeedView: React.FC<FeedViewProps> = ({
       ? "我的收藏情报"
       : "综合智驾情报流";
 
+  const tracks = Array.from(
+    new Set([...Object.keys(stats?.tag_distribution || {}), ...DEFAULT_TRACKS])
+  ).slice(0, 10);
+
   return (
-    <div className="space-y-5">
+    <div className="space-y-4 sm:space-y-5">
+      {/* Mobile Horizontal Track Pills */}
+      <div className="lg:hidden -mx-3.5 px-3.5 overflow-x-auto no-scrollbar">
+        <div className="flex items-center gap-1.5 w-max pb-0.5">
+          <button
+            onClick={onClearTag}
+            className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-colors whitespace-nowrap ${
+              !selectedTag
+                ? "bg-blue-600 text-white border-blue-600"
+                : "bg-white text-slate-600 border-slate-200"
+            }`}
+          >
+            全部赛道
+          </button>
+          {tracks.map((tag) => {
+            const active = selectedTag === tag;
+            return (
+              <button
+                key={tag}
+                onClick={() => (active ? onClearTag() : onSelectTag(tag))}
+                className={`text-xs px-3 py-1.5 rounded-full border font-medium transition-colors whitespace-nowrap ${
+                  active
+                    ? "bg-blue-600 text-white border-blue-600"
+                    : "bg-white text-slate-600 border-slate-200"
+                }`}
+              >
+                {tag}
+              </button>
+            );
+          })}
+        </div>
+      </div>
+
       {/* KPI strip on main overview */}
       {activeTab === "all" && stats && (
-        <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between">
-            <div>
-              <div className="text-xs text-slate-500">已收录智驾情报</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">
+        <div className="grid grid-cols-2 lg:grid-cols-4 gap-2.5 sm:gap-3.5">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[11px] sm:text-xs text-slate-500 truncate">已收录智驾情报</div>
+              <div className="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 sm:mt-1">
                 {stats.total_articles}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center">
-              <Sparkles className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-blue-50 text-blue-600 flex items-center justify-center shrink-0">
+              <Sparkles className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between">
-            <div>
-              <div className="text-xs text-slate-500">行业与公众号资讯</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[11px] sm:text-xs text-slate-500 truncate">行业与公众号</div>
+              <div className="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 sm:mt-1">
                 {stats.industry_count}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center">
-              <FileText className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-600 flex items-center justify-center shrink-0">
+              <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between">
-            <div>
-              <div className="text-xs text-slate-500">arXiv 前沿论文</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[11px] sm:text-xs text-slate-500 truncate">arXiv 论文</div>
+              <div className="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 sm:mt-1">
                 {stats.academic_count}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center">
-              <BookOpen className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-violet-50 text-violet-600 flex items-center justify-center shrink-0">
+              <BookOpen className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
 
-          <div className="bg-white rounded-2xl border border-slate-200/80 p-4 flex items-center justify-between">
-            <div>
-              <div className="text-xs text-slate-500">已启用采集源</div>
-              <div className="text-2xl font-bold text-slate-900 mt-1">
+          <div className="bg-white rounded-2xl border border-slate-200/80 p-3.5 sm:p-4 flex items-center justify-between gap-2">
+            <div className="min-w-0">
+              <div className="text-[11px] sm:text-xs text-slate-500 truncate">已启用采集源</div>
+              <div className="text-xl sm:text-2xl font-bold text-slate-900 mt-0.5 sm:mt-1">
                 {stats.active_sources}
               </div>
             </div>
-            <div className="w-10 h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center">
-              <Rss className="w-5 h-5" />
+            <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-600 flex items-center justify-center shrink-0">
+              <Rss className="w-4 h-4 sm:w-5 sm:h-5" />
             </div>
           </div>
         </div>
@@ -184,32 +221,32 @@ export const FeedView: React.FC<FeedViewProps> = ({
               <article
                 key={article.id}
                 onClick={() => onOpenArticle(article)}
-                className={`group bg-white rounded-2xl border transition-all p-5 cursor-pointer hover:shadow-md hover:border-blue-300/80 ${
+                className={`group bg-white rounded-2xl border transition-all p-4 sm:p-5 cursor-pointer hover:shadow-md hover:border-blue-300/80 min-w-0 ${
                   article.is_read ? "border-slate-200/60 opacity-90" : "border-slate-200"
                 }`}
               >
                 {/* Meta row */}
-                <div className="flex items-center justify-between gap-3 mb-2">
-                  <div className="flex items-center gap-2 flex-wrap">
+                <div className="flex items-start sm:items-center justify-between gap-2 mb-2">
+                  <div className="flex items-center gap-1.5 sm:gap-2 flex-wrap min-w-0">
                     <span
-                      className={`text-[11px] font-medium px-2 py-0.5 rounded-full border ${badge.cls}`}
+                      className={`text-[11px] font-medium px-2 py-0.5 rounded-full border shrink-0 ${badge.cls}`}
                     >
                       {badge.text}
                     </span>
-                    <span className="text-xs font-medium text-slate-600">
+                    <span className="text-xs font-medium text-slate-600 truncate max-w-[160px] sm:max-w-none">
                       {article.source_name}
                     </span>
-                    <span className="text-xs text-slate-400 flex items-center gap-1">
+                    <span className="text-xs text-slate-400 flex items-center gap-1 shrink-0">
                       <Clock className="w-3 h-3" />
                       {formatRelativeTime(article.published_at)}
                     </span>
                     {!article.is_read && (
-                      <span className="w-2 h-2 rounded-full bg-blue-500" title="未读" />
+                      <span className="w-2 h-2 rounded-full bg-blue-500 shrink-0" title="未读" />
                     )}
                   </div>
 
-                  <div className="flex items-center gap-2">
-                    <span className="text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
+                  <div className="flex items-center gap-1 sm:gap-2 shrink-0">
+                    <span className="hidden sm:inline text-[11px] font-semibold px-2 py-0.5 rounded-md bg-slate-100 text-slate-600">
                       相关度 {article.relevance_score}
                     </span>
                     <button
@@ -232,7 +269,7 @@ export const FeedView: React.FC<FeedViewProps> = ({
                 </div>
 
                 {/* Title */}
-                <h2 className="text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug">
+                <h2 className="text-[15px] sm:text-base font-bold text-slate-900 group-hover:text-blue-700 transition-colors leading-snug break-words">
                   {article.translated_title || article.title}
                 </h2>
                 {article.translated_title && article.translated_title !== article.title && (

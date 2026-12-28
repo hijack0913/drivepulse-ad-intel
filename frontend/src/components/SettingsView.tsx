@@ -125,7 +125,7 @@ export const SettingsView: React.FC<{
   return (
     <form onSubmit={handleSave} className="max-w-3xl space-y-5">
       {/* LLM Settings */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
@@ -199,7 +199,7 @@ export const SettingsView: React.FC<{
               </span>
             )}
           </label>
-          <div className="flex gap-2">
+          <div className="flex flex-col sm:flex-row gap-2">
             <input
               type="password"
               value={llmKey}
@@ -211,7 +211,7 @@ export const SettingsView: React.FC<{
               type="button"
               onClick={handleTestLlm}
               disabled={testing}
-              className="px-3.5 py-2 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl flex items-center gap-1.5 shrink-0"
+              className="px-3.5 py-2.5 sm:py-2 text-xs font-medium text-blue-700 bg-blue-50 hover:bg-blue-100 rounded-xl flex items-center justify-center gap-1.5 shrink-0"
             >
               {testing ? (
                 <Loader2 className="w-3.5 h-3.5 animate-spin" />
@@ -225,12 +225,12 @@ export const SettingsView: React.FC<{
       </div>
 
       {/* Scheduler Settings */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-3">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-3">
         <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
           <Timer className="w-4 h-4 text-blue-600" />
           后台定时自动采集频率
         </h2>
-        <div className="flex items-center gap-3">
+        <div className="flex flex-col sm:flex-row sm:items-center gap-2.5 sm:gap-3">
           <select
             value={intervalMinutes}
             onChange={(e) => setIntervalMinutes(Number(e.target.value))}
@@ -250,7 +250,7 @@ export const SettingsView: React.FC<{
       </div>
 
       {/* Commercial WeChat API Adapter */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 space-y-4">
         <div>
           <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
             <KeyRound className="w-4 h-4 text-amber-600" />

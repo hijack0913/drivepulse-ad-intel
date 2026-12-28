@@ -180,10 +180,10 @@ export const BriefingView: React.FC<{
   return (
     <div className="space-y-5">
       {/* Header */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 flex flex-wrap items-center justify-between gap-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-3.5">
         <div>
-          <h1 className="text-lg font-bold text-slate-900 flex items-center gap-2">
-            <Sparkles className="w-5 h-5 text-blue-600" />
+          <h1 className="text-base sm:text-lg font-bold text-slate-900 flex items-center gap-2">
+            <Sparkles className="w-5 h-5 text-blue-600 shrink-0" />
             智驾每日 AI 情报简报
           </h1>
           <p className="text-xs text-slate-500 mt-1">
@@ -191,20 +191,20 @@ export const BriefingView: React.FC<{
           </p>
         </div>
 
-        <div className="flex items-center gap-2.5">
+        <div className="flex items-center gap-2 flex-wrap">
           <select
             value={daysLookback}
             onChange={(e) => setDaysLookback(Number(e.target.value))}
             className="text-xs px-3 py-2 rounded-xl border border-slate-200 bg-slate-50 text-slate-700 focus:outline-none focus:border-blue-500"
           >
-            <option value={1}>汇总近 1 天情报</option>
-            <option value={3}>汇总近 3 天情报</option>
-            <option value={7}>汇总近 7 天情报</option>
+            <option value={1}>近 1 天情报</option>
+            <option value={3}>近 3 天情报</option>
+            <option value={7}>近 7 天情报</option>
           </select>
           <button
             onClick={handleGenerate}
             disabled={generating}
-            className="px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-xl flex items-center gap-1.5 shadow-sm"
+            className="px-3.5 sm:px-4 py-2 text-xs font-semibold text-white bg-blue-600 hover:bg-blue-700 disabled:opacity-60 rounded-xl flex items-center gap-1.5 shadow-sm"
           >
             {generating ? (
               <>
@@ -212,7 +212,7 @@ export const BriefingView: React.FC<{
               </>
             ) : (
               <>
-                <RefreshCw className="w-3.5 h-3.5" /> 生成 / 刷新今日简报
+                <RefreshCw className="w-3.5 h-3.5" /> 生成 / 刷新简报
               </>
             )}
           </button>
@@ -220,8 +220,8 @@ export const BriefingView: React.FC<{
       </div>
 
       {/* Main Split */}
-      <div className="grid grid-cols-1 lg:grid-cols-4 gap-5">
-        {/* Archive List */}
+      <div className="grid grid-cols-1 lg:grid-cols-4 gap-4 sm:gap-5">
+        {/* Archive List (horizontal scroll on mobile, vertical on desktop) */}
         <div className="lg:col-span-1 space-y-2">
           <div className="text-xs font-semibold text-slate-400 uppercase tracking-wider px-1">
             历史简报归档
@@ -233,47 +233,51 @@ export const BriefingView: React.FC<{
               尚未生成简报
             </div>
           ) : (
-            briefings.map((b) => {
-              const active = selected?.id === b.id;
-              return (
-                <button
-                  key={b.id}
-                  onClick={() => setSelected(b)}
-                  className={`w-full text-left p-3.5 rounded-xl border transition-all ${
-                    active
-                      ? "bg-blue-50 border-blue-300 shadow-sm"
-                      : "bg-white border-slate-200 hover:border-blue-200"
-                  }`}
-                >
-                  <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
-                    <Calendar className="w-3.5 h-3.5 text-blue-600" />
-                    {b.date_str}
-                  </div>
-                  <div className="text-[11px] text-slate-500 mt-1">
-                    共 {b.article_count} 条（行业 {b.industry_count} · 学术{" "}
-                    {b.academic_count}）
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-1">
-                    引擎：{b.generated_by}
-                  </div>
-                </button>
-              );
-            })
+            <div className="flex lg:flex-col gap-2 overflow-x-auto no-scrollbar pb-1 lg:pb-0">
+              {briefings.map((b) => {
+                const active = selected?.id === b.id;
+                return (
+                  <button
+                    key={b.id}
+                    onClick={() => setSelected(b)}
+                    className={`shrink-0 lg:shrink w-44 lg:w-full text-left p-3 sm:p-3.5 rounded-xl border transition-all ${
+                      active
+                        ? "bg-blue-50 border-blue-300 shadow-sm"
+                        : "bg-white border-slate-200 hover:border-blue-200"
+                    }`}
+                  >
+                    <div className="flex items-center gap-1.5 text-xs font-semibold text-slate-900">
+                      <Calendar className="w-3.5 h-3.5 text-blue-600" />
+                      {b.date_str}
+                    </div>
+                    <div className="text-[11px] text-slate-500 mt-1">
+                      共 {b.article_count} 条（行业 {b.industry_count} · 学术{" "}
+                      {b.academic_count}）
+                    </div>
+                    <div className="text-[10px] text-slate-400 mt-1 truncate">
+                      引擎：{b.generated_by}
+                    </div>
+                  </button>
+                );
+              })}
+            </div>
           )}
         </div>
 
         {/* Briefing Content */}
-        <div className="lg:col-span-3">
+        <div className="lg:col-span-3 min-w-0">
           {selected ? (
-            <div className="bg-white rounded-2xl border border-slate-200 p-6 md:p-8 space-y-4">
+            <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-6 md:p-8 space-y-4 break-words">
               <div className="border-b border-slate-100 pb-4">
-                <div className="flex items-center gap-2 text-xs text-blue-600 font-medium">
+                <div className="flex items-center gap-2 text-xs text-blue-600 font-medium flex-wrap">
                   <span>{selected.date_str}</span>
                   <span>·</span>
                   <span>生成引擎：{selected.generated_by}</span>
                 </div>
-                <h2 className="text-xl font-bold text-slate-900 mt-1">{selected.title}</h2>
-                <div className="flex gap-3 mt-2 text-xs text-slate-500">
+                <h2 className="text-lg sm:text-xl font-bold text-slate-900 mt-1">
+                  {selected.title}
+                </h2>
+                <div className="flex flex-wrap gap-x-3 gap-y-1 mt-2 text-xs text-slate-500">
                   <span>覆盖情报：{selected.article_count} 条</span>
                   <span>行业/公众号：{selected.industry_count} 条</span>
                   <span>学术前沿：{selected.academic_count} 篇</span>

@@ -48,10 +48,10 @@ export const ArticleDrawer: React.FC<ArticleDrawerProps> = ({
 
   return (
     <div className="fixed inset-0 z-50 flex justify-end bg-slate-900/35 backdrop-blur-[1px]">
-      <div className="flex-1" onClick={onClose} />
-      <div className="w-full max-w-2xl bg-white h-full shadow-2xl border-l border-slate-200 flex flex-col">
+      <div className="hidden sm:block flex-1" onClick={onClose} />
+      <div className="w-full sm:max-w-2xl bg-white h-full shadow-2xl sm:border-l border-slate-200 flex flex-col">
         {/* Top bar */}
-        <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between gap-4">
+        <div className="px-4 sm:px-6 py-3.5 sm:py-4 border-b border-slate-100 flex items-center justify-between gap-2 sm:gap-4">
           <div className="flex items-center gap-2 min-w-0">
             <span
               className={`text-xs font-medium px-2.5 py-0.5 rounded-full shrink-0 ${
@@ -112,14 +112,16 @@ export const ArticleDrawer: React.FC<ArticleDrawerProps> = ({
         </div>
 
         {/* Body */}
-        <div className="flex-1 overflow-y-auto px-6 py-5 space-y-5">
+        <div className="flex-1 overflow-y-auto px-4 sm:px-6 py-4 sm:py-5 pb-10 space-y-5">
           {/* Titles */}
           <div>
-            <h2 className="text-xl font-bold text-slate-900 leading-snug">
+            <h2 className="text-lg sm:text-xl font-bold text-slate-900 leading-snug break-words">
               {article.translated_title || article.title}
             </h2>
             {article.translated_title && article.translated_title !== article.title && (
-              <p className="text-sm text-slate-500 mt-1.5 font-medium">{article.title}</p>
+              <p className="text-xs sm:text-sm text-slate-500 mt-1.5 font-medium break-words">
+                {article.title}
+              </p>
             )}
             <div className="flex flex-wrap items-center gap-x-4 gap-y-1.5 mt-3 text-xs text-slate-500">
               {article.author && <span>作者：{article.author}</span>}

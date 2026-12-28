@@ -9,6 +9,7 @@ import {
   Rss,
   Settings,
   Sparkles,
+  X,
 } from "lucide-react";
 import type { DashboardStats, NavTab } from "../types";
 
@@ -18,9 +19,11 @@ interface SidebarProps {
   selectedTag: string | null;
   onSelectTag: (tag: string | null) => void;
   stats: DashboardStats | null;
+  mobileOpen: boolean;
+  onCloseMobile: () => void;
 }
 
-const DEFAULT_TRACKS = [
+export const DEFAULT_TRACKS = [
   "端到端",
   "VLA",
   "世界模型",
@@ -37,6 +40,8 @@ export const Sidebar: React.FC<SidebarProps> = ({
   selectedTag,
   onSelectTag,
   stats,
+  mobileOpen,
+  onCloseMobile,
 }) => {
   const navItems: {
     id: NavTab;
@@ -98,22 +103,31 @@ export const Sidebar: React.FC<SidebarProps> = ({
     new Set([...Object.keys(stats?.tag_distribution || {}), ...DEFAULT_TRACKS])
   ).slice(0, 10);
 
-  return (
-    <aside className="w-64 shrink-0 bg-white border-r border-slate-200 flex flex-col h-screen sticky top-0">
+  const sidebarContent = (
+    <div className="flex flex-col h-full bg-white">
       {/* Brand */}
-      <div className="px-5 py-4 border-b border-slate-100 flex items-center gap-3">
-        <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm">
-          <Radar className="w-5 h-5" />
-        </div>
-        <div>
-          <div className="font-bold text-slate-900 text-sm tracking-tight flex items-center gap-1.5">
-            智驾情报站
-            <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">
-              DrivePulse
-            </span>
+      <div className="px-5 py-4 border-b border-slate-100 flex items-center justify-between gap-2">
+        <div className="flex items-center gap-3">
+          <div className="w-9 h-9 rounded-xl bg-gradient-to-br from-blue-600 to-cyan-500 flex items-center justify-center text-white shadow-sm shrink-0">
+            <Radar className="w-5 h-5" />
           </div>
-          <p className="text-[11px] text-slate-400 mt-0.5">行业动态 · 学术前沿</p>
+          <div>
+            <div className="font-bold text-slate-900 text-sm tracking-tight flex items-center gap-1.5">
+              智驾情报站
+              <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-blue-50 text-blue-600">
+                DrivePulse
+              </span>
+            </div>
+            <p className="text-[11px] text-slate-400 mt-0.5">行业动态 · 学术前沿</p>
+          </div>
         </div>
+        <button
+          onClick={onCloseMobile}
+          aria-label="关闭菜单"
+          className="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-slate-600 hover:bg-slate-100"
+        >
+          <X className="w-5 h-5" />
+        </button>
       </div>
 
       {/* Main Navigation */}
@@ -130,8 +144,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => {
                   onSelectTag(null);
                   onSelectTab(item.id);
+                  onCloseMobile();
                 }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 lg:py-2 rounded-lg text-sm font-medium transition-colors ${
                   active
                     ? "bg-blue-50 text-blue-700"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -165,7 +180,10 @@ export const Sidebar: React.FC<SidebarProps> = ({
             </span>
             {selectedTag && (
               <button
-                onClick={() => onSelectTag(null)}
+                onClick={() => {
+                  onSelectTag(null);
+                  onCloseMobile();
+                }}
                 className="text-[11px] text-blue-600 hover:underline"
               >
                 清除
@@ -188,6 +206,7 @@ export const Sidebar: React.FC<SidebarProps> = ({
                       onSelectTab("all");
                     }
                     onSelectTag(isSelected ? null : tag);
+                    onCloseMobile();
                   }}
                   className={`text-xs px-2.5 py-1 rounded-full border transition-all flex items-center gap-1 ${
                     isSelected
@@ -224,8 +243,9 @@ export const Sidebar: React.FC<SidebarProps> = ({
                 onClick={() => {
                   onSelectTag(null);
                   onSelectTab(item.id);
+                  onCloseMobile();
                 }}
-                className={`w-full flex items-center justify-between px-3 py-2 rounded-lg text-sm font-medium transition-colors ${
+                className={`w-full flex items-center justify-between px-3 py-2.5 lg:py-2 rounded-lg text-sm font-medium transition-colors ${
                   active
                     ? "bg-blue-50 text-blue-700"
                     : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
@@ -256,6 +276,28 @@ export const Sidebar: React.FC<SidebarProps> = ({
       <div className="px-4 py-3 border-t border-slate-100 text-[11px] text-slate-400">
         支持微信公众号多模式采集 · arXiv 追踪
       </div>
-    </aside>
+    </div>
+  );
+
+  return (
+    <>
+      {/* Desktop Fixed Sidebar */}
+      <aside className="hidden lg:flex w-64 shrink-0 border-r border-slate-200 flex-col h-screen sticky top-0">
+        {sidebarContent}
+      </aside>
+
+      {/* Mobile Slide-Over Drawer */}
+      {mobileOpen && (
+        <div className="fixed inset-0 z-50 flex lg:hidden">
+          <div
+            className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm"
+            onClick={onCloseMobile}
+          />
+          <div className="relative w-72 max-w-[82vw] h-full bg-white shadow-2xl z-10">
+            {sidebarContent}
+          </div>
+        </div>
+      )}
+    </>
   );
 };

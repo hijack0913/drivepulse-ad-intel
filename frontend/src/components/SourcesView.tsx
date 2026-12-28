@@ -165,7 +165,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
   return (
     <div className="space-y-5">
       {/* Architecture Guide Banner */}
-      <div className="bg-white rounded-2xl border border-slate-200 p-5 space-y-4">
+      <div className="bg-white rounded-2xl border border-slate-200 p-4 sm:p-5 space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-3">
           <div>
             <h1 className="text-lg font-bold text-slate-900">多源采集管理</h1>
@@ -367,7 +367,7 @@ export const SourcesView: React.FC<SourcesViewProps> = ({
                       已收录 {src.article_count} 条
                     </span>
                   </div>
-                  <div className="text-xs font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg truncate">
+                  <div className="text-xs font-mono text-slate-500 bg-slate-50 px-2.5 py-1 rounded-lg break-all sm:truncate">
                     {src.target}
                   </div>
                   {src.description && (
