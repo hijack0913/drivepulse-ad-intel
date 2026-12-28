@@ -1,0 +1,53 @@
+# 智驾情报站 (DrivePulse) + 微信公众号自动采集 (WeWe-RSS) 统一生产编排
+# 启动命令：docker compose up -d --build
+#
+# 服务说明：
+# 1. drivepulse -> 对外公开的智驾情报站网页（默认端口 8000）
+#    - 在环境变量中设置 ADMIN_PASSWORD 后，访客仅可只读浏览，管理员登录后可修改配置/同步
+# 2. wewe-rss   -> 微信公众号转 Atom/RSS 桥接服务（默认端口 4000）
+#    - 启动后访问 http://<你的域名或IP>:4000 扫码订阅目标智驾公众号
+#    - 在 DrivePulse「源与采集管理」中添加公众号 RSS 时，直接填写容器内网地址：
+#      http://wewe-rss:4000/feeds/MP_WXS_xxxxxx.atom
+
+services:
+  drivepulse:
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: drivepulse-web
+    restart: unless-stopped
+    ports:
+      - "${PORT:-8000}:8000"
+    environment:
+      - PORT=8000
+      - DATA_DIR=/app/data
+      - TZ=Asia/Shanghai
+      # 公网部署强烈建议修改为强密码！
+      - ADMIN_PASSWORD=${ADMIN_PASSWORD:-change-me-strong-password}
+      # 大模型配置（也可留空后在网页后台「AI 与系统设置」中填写）
+      - LLM_API_BASE=${LLM_API_BASE:-https://api.deepseek.com/v1}
+      - LLM_API_KEY=${LLM_API_KEY:-}
+      - LLM_MODEL=${LLM_MODEL:-deepseek-chat}
+      - SYNC_INTERVAL_MINUTES=${SYNC_INTERVAL_MINUTES:-60}
+    volumes:
+      - drivepulse_data:/app/data
+    depends_on:
+      - wewe-rss
+
+  wewe-rss:
+    image: cooderl/wewe-rss-sqlite:latest
+    container_name: drivepulse-wewe-rss
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_TYPE=sqlite
+      - AUTH_CODE=${WEWE_AUTH_CODE:-drivepulse-wewe-2026}
+      - MAX_REQUEST_PER_MINUTE=60
+      - TZ=Asia/Shanghai
+    volumes:
+      - wewe_rss_data:/app/data
+
+volumes:
+  drivepulse_data:
+  wewe_rss_data:

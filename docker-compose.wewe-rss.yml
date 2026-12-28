@@ -1,0 +1,18 @@
+# 可选辅助配置：一键本地运行开源 WeWe-RSS，用于将微信公众号转为标准 Atom/RSS 订阅源
+# 使用前提：本机已安装 Docker Desktop
+# 启动方式：docker compose -f docker-compose.wewe-rss.yml up -d
+# 启动后访问 http://localhost:4000 扫码添加目标智驾公众号，复制 .atom 订阅地址填入智驾情报站「源与采集管理」
+
+services:
+  wewe-rss:
+    image: cooderl/wewe-rss-sqlite:latest
+    container_name: drivepulse-wewe-rss
+    restart: unless-stopped
+    ports:
+      - "4000:4000"
+    environment:
+      - DATABASE_TYPE=sqlite
+      - AUTH_CODE=drivepulse123
+      - MAX_REQUEST_PER_MINUTE=60
+    volumes:
+      - ./data/wewe-rss:/app/data
