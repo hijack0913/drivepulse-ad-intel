@@ -2,7 +2,7 @@
 # 启动命令：docker compose up -d --build
 #
 # 服务说明：
-# 1. drivepulse -> 对外公开的智驾情报站网页（宿主机默认 80 端口，直接用 http://<公网IP> 访问）
+# 1. drivepulse -> 对外公开的智驾情报站网页（宿主机默认 8080 端口，国内无备案可直接访问 http://<公网IP>:8080）
 #    - 在环境变量中设置 ADMIN_PASSWORD 后，访客仅可只读浏览，管理员登录后可修改配置/同步
 # 2. wewe-rss   -> 微信公众号转 Atom/RSS 桥接服务（默认端口 4000）
 #    - 启动后访问 http://<公网IP>:4000 扫码订阅目标智驾公众号
@@ -14,10 +14,13 @@ services:
     build:
       context: .
       dockerfile: Dockerfile
+      args:
+        NPM_REGISTRY: ${NPM_REGISTRY:-https://registry.npmjs.org}
+        PIP_INDEX_URL: ${PIP_INDEX_URL:-https://pypi.org/simple}
     container_name: drivepulse-web
     restart: unless-stopped
     ports:
-      - "${HOST_PORT:-80}:8000"
+      - "${HOST_PORT:-8080}:8000"
     environment:
       - PORT=8000
       - DATA_DIR=/app/data
