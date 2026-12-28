@@ -1,3 +1,13 @@
+---
+title: DrivePulse 智驾情报站
+emoji: 🚗
+colorFrom: blue
+colorTo: indigo
+sdk: docker
+app_port: 7860
+pinned: false
+---
+
 # 智驾情报站 (DrivePulse) — 智能驾驶行业与学术前沿自动搜集系统
 
 面向智能驾驶工程师与研究者的全栈情报聚合平台（**FastAPI + React + TypeScript + SQLite**），支持微信公众号多模式采集、arXiv 学术前沿追踪，以及大模型自动摘要、赛道分类、论文翻译与每日简报生成。

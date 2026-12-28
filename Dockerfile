@@ -16,7 +16,7 @@ ENV PYTHONDONTWRITEBYTECODE=1 \
     PYTHONUNBUFFERED=1 \
     DATA_DIR=/app/data \
     STATIC_DIR=/app/static \
-    PORT=8000
+    PORT=7860
 
 COPY backend/requirements.txt ./requirements.txt
 RUN pip install --no-cache-dir -r requirements.txt
@@ -24,10 +24,15 @@ RUN pip install --no-cache-dir -r requirements.txt
 COPY backend/app ./app
 COPY --from=frontend-builder /frontend/dist ./static
 
-RUN mkdir -p /app/data
+# Create non-root user (UID 1000) required by Hugging Face Spaces and ensure writable data dir
+RUN useradd -m -u 1000 appuser \
+    && mkdir -p /app/data \
+    && chown -R appuser:appuser /app
+
+USER appuser
 VOLUME ["/app/data"]
 
-EXPOSE 8000
+EXPOSE 7860
 
-# Dynamically honor cloud-injected $PORT (Zeabur / Railway / Render)
-CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-8000}"]
+# Dynamically honor cloud-injected $PORT (HF Spaces 7860 / Railway / Render / Docker Compose 8000)
+CMD ["sh", "-c", "uvicorn app.main:app --host 0.0.0.0 --port ${PORT:-7860}"]
