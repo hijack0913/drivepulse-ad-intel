@@ -2,10 +2,10 @@
 # 启动命令：docker compose up -d --build
 #
 # 服务说明：
-# 1. drivepulse -> 对外公开的智驾情报站网页（默认端口 8000）
+# 1. drivepulse -> 对外公开的智驾情报站网页（宿主机默认 80 端口，直接用 http://<公网IP> 访问）
 #    - 在环境变量中设置 ADMIN_PASSWORD 后，访客仅可只读浏览，管理员登录后可修改配置/同步
 # 2. wewe-rss   -> 微信公众号转 Atom/RSS 桥接服务（默认端口 4000）
-#    - 启动后访问 http://<你的域名或IP>:4000 扫码订阅目标智驾公众号
+#    - 启动后访问 http://<公网IP>:4000 扫码订阅目标智驾公众号
 #    - 在 DrivePulse「源与采集管理」中添加公众号 RSS 时，直接填写容器内网地址：
 #      http://wewe-rss:4000/feeds/MP_WXS_xxxxxx.atom
 
@@ -17,7 +17,7 @@ services:
     container_name: drivepulse-web
     restart: unless-stopped
     ports:
-      - "${PORT:-8000}:8000"
+      - "${HOST_PORT:-80}:8000"
     environment:
       - PORT=8000
       - DATA_DIR=/app/data
